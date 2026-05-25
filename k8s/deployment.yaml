@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auradors-app-deployment
+  namespace: default
+  labels:
+    app: auradors-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: auradors-app
+  template:
+    metadata:
+      labels:
+        app: auradors-app
+    spec:
+      containers:
+      - name: auradors-container
+        image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/auradors-poc:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: auradors-config
+        resources:
+          limits:
+            cpu: "2"
+            memory: 4Gi
+          requests:
+            cpu: "500m"
+            memory: 1Gi
+        livenessProbe:
+          httpGet:
+            path: /api/v1/dashboard/summary
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /api/v1/dashboard/summary
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 10
